@@ -1,0 +1,700 @@
+Here is an HTML document that creates a Tic-Tac-Toe game with a dark red theme, multiple AI difficulty levels, and your specified link.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>CYBER JONZY · INFERNO TIC-TAC-TOE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 30%, #2a0606 0%, #110101 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    /* main game card */
+    .game-container {
+      max-width: 550px;
+      width: 100%;
+      background: rgba(30, 5, 5, 0.65);
+      backdrop-filter: blur(4px);
+      border-radius: 3.5rem;
+      padding: 2rem 1.8rem 2rem 1.8rem;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 60, 60, 0.2);
+      border: 1px solid rgba(180, 40, 40, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    /* header + cyber stamp */
+    .cyber-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .cyber-header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ff4d4d, #ac1a1a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      margin-bottom: 0.3rem;
+    }
+
+    .creator-tag {
+      display: inline-block;
+      background: #2c0a0a;
+      padding: 0.3rem 1.2rem;
+      border-radius: 60px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #ff8a8a;
+      border: 1px solid #aa3a3a;
+      box-shadow: inset 0 1px 0 rgba(255, 100, 100, 0.2);
+      backdrop-filter: blur(2px);
+    }
+
+    /* difficulty selector + reset row */
+    .difficulty-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 0.8rem 1.2rem;
+      border-radius: 2rem;
+      border: 1px solid #701c1c;
+    }
+
+    .difficulty-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .difficulty-selector label {
+      font-weight: 600;
+      color: #f0b3b3;
+      letter-spacing: 0.5px;
+      font-size: 0.85rem;
+    }
+
+    select {
+      background: #1f0707;
+      border: 1px solid #ac3a3a;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-family: 'Inter', monospace;
+      color: #ffc9c9;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    select:hover {
+      background: #3b1010;
+      border-color: #e05a5a;
+    }
+
+    .reset-btn {
+      background: #651515;
+      border: none;
+      padding: 0.5rem 1.3rem;
+      border-radius: 2.5rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      color: #ffd6d6;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reset-btn:hover {
+      background: #911f1f;
+      transform: scale(0.97);
+      color: white;
+    }
+
+    /* status area */
+    .status-area {
+      text-align: center;
+      margin-bottom: 1.8rem;
+      background: #190404b3;
+      padding: 0.6rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+      color: #ffbaba;
+      backdrop-filter: blur(3px);
+      border: 1px solid #a23a3a;
+    }
+
+    /* tic-tac-toe grid */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background-color: transparent;
+      margin-bottom: 2rem;
+      aspect-ratio: 1 / 1;
+    }
+
+    .cell {
+      background: radial-gradient(ellipse at 30% 30%, #2d0c0c, #130101);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.8rem;
+      font-weight: 800;
+      font-family: 'Inter', 'Segoe UI', system-ui;
+      color: #ffc2c2;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 8px 0 #3f0a0a;
+      border: 1px solid #cd5c5c;
+      text-shadow: 0 2px 3px black;
+    }
+
+    .cell:hover:not(.disabled-cell) {
+      background: radial-gradient(ellipse at 30% 30%, #471212, #1f0303);
+      transform: scale(0.98);
+      border-color: #ff6f6f;
+    }
+
+    .cell.X-move {
+      color: #ff9090;
+      text-shadow: 0 0 6px #ff2a2a;
+    }
+
+    .cell.O-move {
+      color: #ff6b6b;
+      text-shadow: 0 0 5px #b30000;
+    }
+
+    /* disable click when game over or ai turn */
+    .disabled-cell {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    /* footer link - "under in the background to the game" */
+    .footer-link {
+      text-align: center;
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px dashed #a54242;
+    }
+
+    .footer-link a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: #1f0808b3;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      text-decoration: none;
+      color: #ffaeae;
+      transition: 0.2s;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(3px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-link a:hover {
+      background: #631d1d;
+      color: white;
+      text-decoration: underline;
+      transform: translateY(-2px);
+    }
+
+    /* responsiveness */
+    @media (max-width: 480px) {
+      .game-container {
+        padding: 1.2rem;
+      }
+      .cell {
+        font-size: 2.7rem;
+        border-radius: 20px;
+      }
+      .board {
+        gap: 8px;
+      }
+      .cyber-header h1 {
+        font-size: 1.7rem;
+      }
+    }
+
+    /* disable selection on buttons */
+    button, select {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <div class="cyber-header">
+    <h1>◈ INFERNO TIC-TAC-TOE ◈</h1>
+    <div class="creator-tag">✦ CREATED BY CYBER JONZY ✦</div>
+  </div>
+
+  <div class="difficulty-panel">
+    <div class="difficulty-selector">
+      <label>⚡ DIFFICULTY</label>
+      <select id="difficultySelect">
+        <option value="easy">🌿 EASY</option>
+        <option value="hard">🔥 HARD</option>
+        <option value="veryhard">🧠 VERY HARD</option>
+        <option value="extreme">💀 EXTREME</option>
+      </select>
+    </div>
+    <button class="reset-btn" id="resetGameBtn">⟳ NEW GAME</button>
+  </div>
+
+  <div class="status-area" id="gameStatus">
+    YOUR TURN ( X )
+  </div>
+
+  <div class="board" id="board">
+    <!-- 3x3 grid dynamically generated in js, but we create via js -->
+  </div>
+
+  <div class="footer-link">
+    <a href="https://whatsapp.com/channel/0029Vb6hSze5Ui2SLSWcZT3Z" target="_blank" rel="noopener noreferrer">
+      📡 JOIN DARK CIRCLE · WHATSAPP CHANNEL
+    </a>
+  </div>
+</div>
+
+<script>
+  // ---------- DOM elements ----------
+  const boardElement = document.getElementById('board');
+  const statusDiv = document.getElementById('gameStatus');
+  const difficultySelect = document.getElementById('difficultySelect');
+  const resetBtn = document.getElementById('resetGameBtn');
+
+  // game state
+  let boardState = ['', '', '', '', '', '', '', '', '']; // empty strings, later X / O
+  let currentTurn = 'X';       // X always player (human)
+  let gameActive = true;
+  let isAIPlaying = false;      // lock during AI move
+  let aiTimeout = null;
+
+  // winning combos
+  const winPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  // helper: check winner (returns 'X', 'O' or null)
+  function checkWinner(board) {
+    for (let pattern of winPatterns) {
+      const [a,b,c] = pattern;
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        return board[a];
+      }
+    }
+    return null;
+  }
+
+  function isDraw(board) {
+    return board.every(cell => cell !== '') && !checkWinner(board);
+  }
+
+  // update UI board
+  function renderBoard() {
+    const cells = document.querySelectorAll('.cell');
+    for (let i = 0; i < cells.length; i++) {
+      const mark = boardState[i];
+      cells[i].textContent = mark;
+      if (mark === 'X') {
+        cells[i].classList.add('X-move');
+        cells[i].classList.remove('O-move');
+      } else if (mark === 'O') {
+        cells[i].classList.add('O-move');
+        cells[i].classList.remove('X-move');
+      } else {
+        cells[i].classList.remove('X-move', 'O-move');
+      }
+    }
+  }
+
+  // update status message + game active flags
+  function updateGameStatusMessage() {
+    if (!gameActive) {
+      const winner = checkWinner(boardState);
+      if (winner === 'X') {
+        statusDiv.innerHTML = '🔥 YOU WIN! 🔥 — [ VICTORY ]';
+      } else if (winner === 'O') {
+        statusDiv.innerHTML = '💀 AI VICTORY · SYSTEM DOMINATES 💀';
+      } else if (isDraw(boardState)) {
+        statusDiv.innerHTML = '⚖️ BURNING DRAW · NEITHER WINS ⚖️';
+      } else {
+        statusDiv.innerHTML = currentTurn === 'X' ? 'YOUR TURN ( X )' : 'AI IS THINKING ... ( O )';
+      }
+    } else {
+      statusDiv.innerHTML = currentTurn === 'X' ? '✦ YOUR MOVE ✦ ( X )' : '🌀 AI CALCULATING ... ( O )';
+    }
+  }
+
+  // full game state check (win/draw) after move
+  function evaluateGameState() {
+    const winner = checkWinner(boardState);
+    if (winner) {
+      gameActive = false;
+      if (aiTimeout) clearTimeout(aiTimeout);
+      isAIPlaying = false;
+      renderBoard();
+      updateGameStatusMessage();
+      return true; // game ended
+    } else if (isDraw(boardState)) {
+      gameActive = false;
+      if (aiTimeout) clearTimeout(aiTimeout);
+      isAIPlaying = false;
+      renderBoard();
+      updateGameStatusMessage();
+      return true; // draw ends
+    }
+    return false; // game continues
+  }
+
+  // switch turn & trigger AI if needed
+  function switchTurnAndAITrigger() {
+    if (!gameActive) return;
+    // toggle turn
+    currentTurn = (currentTurn === 'X') ? 'O' : 'X';
+    renderBoard();
+    updateGameStatusMessage();
+
+    // if it's AI turn and game active, call AI move
+    if (gameActive && currentTurn === 'O') {
+      startAIMove();
+    }
+  }
+
+  // HUMAN move action
+  function handleCellClick(index) {
+    // validation
+    if (!gameActive) return;
+    if (currentTurn !== 'X') return;
+    if (isAIPlaying) return;
+    if (boardState[index] !== '') return;
+
+    // apply human move
+    boardState[index] = 'X';
+    renderBoard();
+    
+    const gameEnded = evaluateGameState();
+    if (gameEnded) {
+      // game finished (win/draw)
+      return;
+    }
+    // if game not over, switch turn to AI
+    currentTurn = 'O';
+    updateGameStatusMessage();
+    // AI will move after this
+    if (gameActive && currentTurn === 'O') {
+      startAIMove();
+    }
+  }
+
+  // ---------- AI LOGIC PER DIFFICULTY ----------
+  function getEmptyIndexes(board) {
+    return board.reduce((arr, cell, idx) => {
+      if (cell === '') arr.push(idx);
+      return arr;
+    }, []);
+  }
+
+  // ----- EASY : random move -----
+  function easyAIMove(board) {
+    const empty = getEmptyIndexes(board);
+    if (empty.length === 0) return -1;
+    const randomIdx = Math.floor(Math.random() * empty.length);
+    return empty[randomIdx];
+  }
+
+  // ----- HARD : win/block/center/corner/edge heuristic -----
+  function hardAIMove(board, aiMark = 'O', humanMark = 'X') {
+    const empty = getEmptyIndexes(board);
+    if (empty.length === 0) return -1;
+    
+    // 1) winning move for AI
+    for (let idx of empty) {
+      const simBoard = [...board];
+      simBoard[idx] = aiMark;
+      if (checkWinner(simBoard) === aiMark) return idx;
+    }
+    // 2) block human win
+    for (let idx of empty) {
+      const simBoard = [...board];
+      simBoard[idx] = humanMark;
+      if (checkWinner(simBoard) === humanMark) return idx;
+    }
+    // 3) take center if available
+    if (board[4] === '') return 4;
+    // 4) take corners
+    const corners = [0,2,6,8];
+    const availableCorners = corners.filter(c => board[c] === '');
+    if (availableCorners.length) return availableCorners[0];
+    // 5) any remaining edge
+    return empty[0];
+  }
+
+  // ----- minimax classic (VERY HARD: standard +10/-10/0 no depth weight) -----
+  function minimaxClassic(board, isMaximizing, aiMark = 'O', humanMark = 'X') {
+    const winner = checkWinner(board);
+    if (winner === aiMark) return 10;
+    if (winner === humanMark) return -10;
+    if (isDraw(board)) return 0;
+    
+    const empty = getEmptyIndexes(board);
+    if (isMaximizing) {
+      let best = -Infinity;
+      for (let idx of empty) {
+        board[idx] = aiMark;
+        let score = minimaxClassic(board, false, aiMark, humanMark);
+        board[idx] = '';
+        best = Math.max(score, best);
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (let idx of empty) {
+        board[idx] = humanMark;
+        let score = minimaxClassic(board, true, aiMark, humanMark);
+        board[idx] = '';
+        best = Math.min(score, best);
+      }
+      return best;
+    }
+  }
+
+  function getBestMoveVeryHard(board, aiMark = 'O', humanMark = 'X') {
+    let bestScore = -Infinity;
+    let bestMove = -1;
+    const empty = getEmptyIndexes(board);
+    for (let idx of empty) {
+      board[idx] = aiMark;
+      let score = minimaxClassic(board, false, aiMark, humanMark);
+      board[idx] = '';
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = idx;
+      }
+    }
+    return bestMove;
+  }
+
+  // ----- EXTREME : depth-aware minimax (prioritizes fast win / slow loss) -----
+  function minimaxExtreme(board, depth, isMaximizing, aiMark = 'O', humanMark = 'X') {
+    const winner = checkWinner(board);
+    if (winner === aiMark) return 10 - depth;     // faster win = higher score
+    if (winner === humanMark) return -10 + depth; // slower loss = less negative
+    if (isDraw(board)) return 0;
+    
+    const empty = getEmptyIndexes(board);
+    if (isMaximizing) {
+      let best = -Infinity;
+      for (let idx of empty) {
+        board[idx] = aiMark;
+        let score = minimaxExtreme(board, depth + 1, false, aiMark, humanMark);
+        board[idx] = '';
+        best = Math.max(score, best);
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (let idx of empty) {
+        board[idx] = humanMark;
+        let score = minimaxExtreme(board, depth + 1, true, aiMark, humanMark);
+        board[idx] = '';
+        best = Math.min(score, best);
+      }
+      return best;
+    }
+  }
+
+  function getBestMoveExtreme(board, aiMark = 'O', humanMark = 'X') {
+    let bestScore = -Infinity;
+    let bestMove = -1;
+    const empty = getEmptyIndexes(board);
+    for (let idx of empty) {
+      board[idx] = aiMark;
+      let score = minimaxExtreme(board, 0, false, aiMark, humanMark);
+      board[idx] = '';
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = idx;
+      }
+    }
+    return bestMove;
+  }
+
+  // main AI dispatcher
+  function getAIMoveBasedOnDifficulty() {
+    const difficulty = difficultySelect.value;
+    const boardCopy = [...boardState];
+    const emptyIndices = getEmptyIndexes(boardCopy);
+    if (emptyIndices.length === 0) return -1;
+
+    if (difficulty === 'easy') {
+      return easyAIMove(boardCopy);
+    } else if (difficulty === 'hard') {
+      return hardAIMove(boardCopy, 'O', 'X');
+    } else if (difficulty === 'veryhard') {
+      // minimax perfect
+      const move = getBestMoveVeryHard(boardCopy, 'O', 'X');
+      return move !== -1 ? move : emptyIndices[0];
+    } else if (difficulty === 'extreme') {
+      // minimax depth-aware (fastest win)
+      const move = getBestMoveExtreme(boardCopy, 'O', 'X');
+      return move !== -1 ? move : emptyIndices[0];
+    }
+    return easyAIMove(boardCopy);
+  }
+
+  // AI execution with lock and delay
+  function startAIMove() {
+    if (!gameActive) return;
+    if (currentTurn !== 'O') return;
+    if (isAIPlaying) return;
+    
+    isAIPlaying = true;
+    updateGameStatusMessage();
+    
+    if (aiTimeout) clearTimeout(aiTimeout);
+    aiTimeout = setTimeout(() => {
+      // double-check conditions after timeout
+      if (!gameActive || currentTurn !== 'O') {
+        isAIPlaying = false;
+        if (aiTimeout) aiTimeout = null;
+        return;
+      }
+      
+      const aiIndex = getAIMoveBasedOnDifficulty();
+      if (aiIndex === -1 || boardState[aiIndex] !== '') {
+        // fallback: pick any empty cell
+        const empties = getEmptyIndexes(boardState);
+        if (empties.length === 0) {
+          isAIPlaying = false;
+          evaluateGameState();
+          return;
+        }
+        const finalIdx = empties[0];
+        boardState[finalIdx] = 'O';
+      } else {
+        boardState[aiIndex] = 'O';
+      }
+      
+      renderBoard();
+      const gameEnded = evaluateGameState();
+      if (gameEnded) {
+        isAIPlaying = false;
+        if (aiTimeout) aiTimeout = null;
+        return;
+      }
+      // game continues, switch turn back to human
+      currentTurn = 'X';
+      renderBoard();
+      updateGameStatusMessage();
+      isAIPlaying = false;
+      if (aiTimeout) aiTimeout = null;
+      
+      // check if game ended after AI move? already checked
+      if (!gameActive) return;
+    }, 70); // smooth responsive feel
+  }
+
+  // ---------- RESET GAME ----------
+  function resetGame() {
+    if (aiTimeout) {
+      clearTimeout(aiTimeout);
+      aiTimeout = null;
+    }
+    isAIPlaying = false;
+    // reset board
+    boardState = ['', '', '', '', '', '', '', '', ''];
+    currentTurn = 'X';
+    gameActive = true;
+    renderBoard();
+    updateGameStatusMessage();
+    // if any pending AI reset
+  }
+
+  // rebuild board UI from scratch (create cells)
+  function buildBoardUI() {
+    boardElement.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.setAttribute('data-index', i);
+      cell.addEventListener('click', (function(idx) {
+        return function() { handleCellClick(idx); };
+      })(i));
+      boardElement.appendChild(cell);
+    }
+    renderBoard();
+  }
+
+  // difficulty change resets the game (fair)
+  function onDifficultyChange() {
+    resetGame();
+  }
+
+  // reset button manually
+  function onResetClick() {
+    resetGame();
+  }
+
+  // event binding
+  function bindEvents() {
+    resetBtn.addEventListener('click', onResetClick);
+    difficultySelect.addEventListener('change', onDifficultyChange);
+  }
+
+  // initial setup
+  function init() {
+    buildBoardUI();
+    bindEvents();
+    resetGame();
+  }
+
+  init();
+</script>
+</body>
+</html>
+```
